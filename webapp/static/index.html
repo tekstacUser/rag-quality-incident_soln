@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RAG Quality Incident Lab</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>RAG Quality Incident Lab</h1>
+    <div class="subtitle">Nimbus Retail Group — Customer Support Assistant · Local Hugging Face Models + ChromaDB RAG</div>
+  </div>
+  <div id="incident-badge"><span class="badge badge-gray">Loading…</span></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="dashboard">Dashboard</button>
+  <button class="tab-btn" data-view="ragtest">RAG Test</button>
+  <button class="tab-btn" data-view="evaluation">Evaluation</button>
+  <button class="tab-btn" data-view="results">Results</button>
+  <button class="tab-btn" data-view="mlflow">MLflow</button>
+</nav>
+
+<main>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section id="view-dashboard" class="view active">
+
+    <div class="card">
+      <h2>Student Workflow</h2>
+      <ol class="workflow">
+        <li>Open the project in VS Code</li>
+        <li>Download the local models, once (<code>python scripts/download_models.py</code>)</li>
+        <li>Inspect the RAG code/configuration</li>
+        <li>Run baseline evaluation from this UI</li>
+        <li>Investigate the quality degradation</li>
+        <li>Modify the required project files (in VS Code)</li>
+        <li>Save your changes</li>
+        <li>Test through this UI</li>
+        <li>Run final evaluation</li>
+        <li>Verify before/after metrics</li>
+        <li>Check MLflow</li>
+        <li>Complete <code>incident/incident_report.md</code></li>
+      </ol>
+      <p class="muted">This UI is for running, testing, and verifying. The actual investigation and fix
+      happen in your code editor — see the files listed under "Files You Will Edit" below.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Model Info</h2>
+        <table>
+          <tr><td>LLM</td><td id="dash-llm-model">—</td></tr>
+          <tr><td></td><td class="muted" id="dash-llm-source">Local Hugging Face model</td></tr>
+          <tr><td>Embeddings</td><td id="dash-embedding-model">—</td></tr>
+          <tr><td></td><td class="muted" id="dash-embedding-source">Local Hugging Face model</td></tr>
+          <tr><td>API key required</td><td><span class="badge badge-green">NO</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Lab Status</h2>
+        <div class="grid-3">
+          <div class="metric-box"><div class="label">Incident</div><div id="dash-incident" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Baseline</div><div id="dash-baseline-status" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Final</div><div id="dash-final-status" class="value">—</div></div>
+        </div>
+        <div style="margin-top:14px;" class="grid-3">
+          <div class="metric-box"><div class="label">Prompt Version</div><div id="dash-prompt" class="value">—</div></div>
+          <div class="metric-box"><div class="label">top_k</div><div id="dash-topk" class="value">—</div></div>
+          <div class="metric-box"><div class="label">ChromaDB</div><div id="dash-vs" class="value">—</div></div>
+        </div>
+        <div style="margin-top:14px;" class="grid-2">
+          <div class="metric-box"><div class="label">Relevance Threshold (max_distance)</div><div id="dash-max-distance" class="value">—</div></div>
+        </div>
+        <div style="margin-top:14px;" class="grid-2">
+          <div class="metric-box"><div class="label">Local LLM</div><div id="dash-llm-ready" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Local Embedding Model</div><div id="dash-embed-ready" class="value">—</div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-run-baseline">Run Baseline</button>
+          <button class="btn btn-secondary" id="btn-refresh-status">Refresh</button>
+        </div>
+        <div id="dash-status-msg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Baseline Quality Metrics</h2>
+      <div id="dash-metrics"><p class="muted">No baseline run yet.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Files You Will Edit (in VS Code)</h2>
+      <table>
+        <tr><td><code>prompts/rag_prompt_v2.yaml</code></td><td class="muted">Candidate prompt template</td></tr>
+        <tr><td><code>prompts/registry.yaml</code></td><td class="muted">Prompt version registry</td></tr>
+        <tr><td><code>config/rag_config.yaml</code></td><td class="muted">Chunking / retrieval / prompt config</td></tr>
+        <tr><td><code>incident/incident_report.md</code></td><td class="muted">Your incident write-up</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== RAG TEST ===================== -->
+  <section id="view-ragtest" class="view">
+    <div class="card">
+      <h2>Customer Support Assistant</h2>
+      <label class="field-label" for="rag-question">Question</label>
+      <input type="text" id="rag-question" placeholder="What is the return policy?" value="What is the return window and what condition must the item be in?" />
+      <div class="btn-row">
+        <button class="btn" id="btn-ask">Ask Assistant</button>
+      </div>
+      <div id="rag-msg"></div>
+      <div id="rag-answer-wrap" style="display:none;">
+        <h3 style="margin-top:16px;">Answer</h3>
+        <div id="rag-answer" class="answer-block"></div>
+
+        <h3 style="margin-top:16px;">Retrieved Sources</h3>
+        <div id="rag-sources"></div>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="metric-box"><div class="label">Retrieved Chunks</div><div id="rag-chunk-count" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Prompt Version</div><div id="rag-prompt-version" class="value">—</div></div>
+          <div class="metric-box"><div class="label">top_k Used</div><div id="rag-topk-used" class="value">—</div></div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="metric-box"><div class="label">Distance</div><div id="rag-distance" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Relevant</div><div id="rag-relevant" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Max Distance</div><div id="rag-max-distance" class="value">—</div></div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="metric-box"><div class="label">Retrieval Latency</div><div id="rag-retrieval-latency" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Generation Latency</div><div id="rag-generation-latency" class="value">—</div></div>
+          <div class="metric-box"><div class="label">Total Latency</div><div id="rag-total-latency" class="value">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Retrieval Evidence</h2>
+      <p class="muted">Inspect what gets retrieved for a question without calling the LLM. Use this to
+      investigate whether retrieval is contributing to the incident.</p>
+      <label class="field-label" for="retrieval-question">Question</label>
+      <p class="muted">"Relevant" reflects the configured relevance threshold (<code>retrieval.max_distance</code>)
+      -- retrieving a chunk (top_k=1) does not by itself mean it is relevant.</p>
+      <input type="text" id="retrieval-question" placeholder="What is the return policy?" value="What is the return window and what condition must the item be in?" />
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-retrieve">Preview Retrieval</button>
+      </div>
+      <div id="retrieval-msg"></div>
+      <div id="retrieval-result"></div>
+    </div>
+  </section>
+
+  <!-- ===================== EVALUATION ===================== -->
+  <section id="view-evaluation" class="view">
+    <div class="card">
+      <h2>Baseline Evaluation</h2>
+      <div id="eval-baseline-metrics"><p class="muted">Not run yet.</p></div>
+      <div class="btn-row">
+        <button class="btn" id="btn-eval-baseline">Run Baseline Evaluation</button>
+      </div>
+      <div id="eval-baseline-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Final Evaluation</h2>
+      <div id="eval-final-metrics"><p class="muted">Not run yet.</p></div>
+      <div class="btn-row">
+        <button class="btn" id="btn-eval-final">Run Final Evaluation</button>
+      </div>
+      <div id="eval-final-msg"></div>
+      <p class="muted">CLI equivalent: <code>python scripts/run_baseline.py</code> / <code>python scripts/run_final.py</code></p>
+    </div>
+  </section>
+
+  <!-- ===================== RESULTS ===================== -->
+  <section id="view-results" class="view">
+    <div class="card">
+      <h2>Before vs After</h2>
+      <div id="results-comparison"><p class="muted">Run both baseline and final evaluation to see a comparison.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== MLFLOW ===================== -->
+  <section id="view-mlflow" class="view">
+    <div class="card">
+      <h2>MLflow Experiment Tracking</h2>
+      <div id="mlflow-summary" class="grid-3">
+        <div class="metric-box"><div class="label">Experiment</div><div id="mlflow-experiment" class="value">—</div></div>
+        <div class="metric-box"><div class="label">Baseline Logged</div><div id="mlflow-baseline" class="value">—</div></div>
+        <div class="metric-box"><div class="label">Final Logged</div><div id="mlflow-final" class="value">—</div></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <a href="http://localhost:5000" target="_blank" rel="noopener"><button class="btn btn-outline">Open MLflow</button></a>
+        <button class="btn btn-secondary" id="btn-mlflow-refresh">Refresh</button>
+      </div>
+      <p class="muted" style="margin-top:10px;">Detailed run comparisons, parameters, and metric history stay in
+      the MLflow UI itself at <code>http://localhost:5000</code>. MLflow runs locally — no cloud account.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

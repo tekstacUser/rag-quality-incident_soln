@@ -1,0 +1,31 @@
+# Core RAG dependencies -- everything below runs 100% locally.
+# The only network call any of these make is the one-time model
+# download in scripts/download_models.py (via huggingface-hub).
+chromadb==0.5.5
+# Pins the posthog client version chromadb 0.5.5's telemetry code
+# actually expects (positional capture(distinct_id, event, properties)).
+# Without this pin, pip resolves a newer posthog release with a
+# different capture() signature, which is the cause of the
+# "Failed to send telemetry event ... capture() takes 1 positional
+# argument but 3 were given" warning -- harmless either way (wrapped
+# in a try/except inside chromadb and never affects retrieval), but
+# pinning removes the noise cleanly instead of just suppressing it.
+posthog<3
+sentence-transformers==3.0.1
+# transformers/huggingface-hub versions with solid AutoModelForCausalLM
+# support, including the Qwen2.5 chat template.
+transformers==4.51.3
+torch==2.4.1
+huggingface-hub==0.30.2
+numpy==1.26.4
+pyyaml==6.0.2
+python-dotenv==1.0.1
+
+# Experiment tracking (local file-based store, no cloud account)
+mlflow==2.16.0
+
+# Web UI layer (webapp/) -- thin FastAPI wrapper around the RAG/
+# evaluation logic above. Adds no new RAG/LLMOps logic of its own.
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2

@@ -1,0 +1,53 @@
+# =============================================================
+# rag-quality-incident : RAG configuration
+# =============================================================
+# Every tunable value the RAG pipeline uses lives here. Nothing in
+# src/ hardcodes a model name, chunk size, or top_k -- they are all
+# read from this file so the whole pipeline is configuration-driven.
+#
+# Both models below run 100% locally (see models/). Neither requires
+# an API key. See README.md for the full explanation.
+# =============================================================
+
+llm:
+  provider: local_huggingface
+  model: Qwen/Qwen2.5-0.5B-Instruct
+  local_path: models/Qwen2.5-0.5B-Instruct
+  max_new_tokens: 80
+  temperature: 0.0
+
+embedding:
+  provider: local_sentence_transformers
+  model: BAAI/bge-small-en-v1.5
+  local_path: models/bge-small-en-v1.5
+
+chunking:
+  chunk_size: 400          # characters per chunk
+  chunk_overlap: 50        # characters of overlap between consecutive chunks
+
+retrieval:
+  top_k: 1                # <-- number of chunks retrieved per question
+  # Chroma distance (lower = more similar) above which a retrieved
+  # chunk is treated as NOT relevant, even though it was still the
+  # nearest available vector. See README.md section "Relevance
+  # Threshold Explained" for how this value was chosen and how to
+  # re-tune it for a different document set. This value was validated
+  # against this project's own documents (data/documents/) and test
+  # questions (data/evaluation/test_questions.json): the on-topic
+  # questions in that set retrieve their matching document at a
+  # distance well under 0.75, while an out-of-domain question (e.g.
+  # "What is AWS?") retrieves the nearest unrelated document at a
+  # distance well over 0.75.
+  max_distance: 0.75
+
+vector_store:
+  provider: chromadb
+  persist_directory: data/vector_store
+  collection_name: nimbus_support
+
+prompt:
+  active_version: v1
+
+mlflow:
+  experiment_name: rag-quality-incident
+  tracking_uri: sqlite:///mlflow.db

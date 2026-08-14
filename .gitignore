@@ -1,0 +1,28 @@
+# Environment (optional overrides only -- no secrets live here)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Vector store data (rebuilt by scripts/setup.py)
+data/vector_store/
+chroma_store/
+
+# MLflow local tracking (SQLite backend -- see config/rag_config.yaml -> mlflow.tracking_uri)
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# NOTE: models/ is intentionally NOT ignored. If your local model
+# folders are too large to commit, see README.md -- students run
+# `python scripts/download_models.py` to provision them locally
+# instead of pulling them from git.

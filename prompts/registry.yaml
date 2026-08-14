@@ -1,0 +1,28 @@
+# =============================================================
+# Prompt Registry
+# =============================================================
+# This is a simple local, file-based prompt registry.
+# The RAG pipeline reads config/rag_config.yaml -> prompt.active_version
+# and looks up the matching entry below to find which template file to load.
+#
+# Candidates: when you create/finalize prompt v2 (STEP 11 in the README),
+# update its "status" here and, if you want the pipeline to use it,
+# change prompt.active_version in config/rag_config.yaml to "v2".
+# =============================================================
+
+prompts:
+  - name: rag_prompt
+    version: v1
+    status: production
+    template_file: prompts/rag_prompt_v1.yaml
+    description: "Production prompt for Qwen2.5-0.5B-Instruct -- direct Context/Question/Answer instruction format, grounded strictly in retrieved Context, requires one complete answer (no fragments)."
+    created: "2026-06-01"
+    updated: "2026-08-14"
+
+  - name: rag_prompt
+    version: v2
+    status: draft
+    template_file: prompts/rag_prompt_v2.yaml
+    description: "Candidate-authored improved prompt created during the lab."
+    created: "2026-08-01"
+    updated: "2026-08-01"

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "Q1",
+    "category": "products",
+    "question": "What product categories does Nimbus Retail Group sell?"
+  },
+  {
+    "id": "Q2",
+    "category": "products",
+    "question": "How much fast charging power does the Nimbus PowerCore 10000 support?"
+  },
+  {
+    "id": "Q3",
+    "category": "shipping",
+    "question": "How long does standard shipping take and when is it free?"
+  },
+  {
+    "id": "Q4",
+    "category": "shipping",
+    "question": "What countries does Nimbus Retail Group ship to internationally?"
+  },
+  {
+    "id": "Q5",
+    "category": "shipping",
+    "question": "What happens if my shipment is delayed by more than 3 business days?"
+  },
+  {
+    "id": "Q6",
+    "category": "returns",
+    "question": "What is the return window and what condition must the item be in?"
+  },
+  {
+    "id": "Q7",
+    "category": "returns",
+    "question": "How long does it take to process a refund after Nimbus receives a returned item?"
+  },
+  {
+    "id": "Q8",
+    "category": "returns",
+    "question": "What should I do if an item arrives damaged or defective?"
+  },
+  {
+    "id": "Q9",
+    "category": "warranty",
+    "question": "How long is the standard warranty and what does it cover?"
+  },
+  {
+    "id": "Q10",
+    "category": "warranty",
+    "question": "What extra coverage does the Extended Care Plan provide?"
+  },
+  {
+    "id": "Q11",
+    "category": "warranty",
+    "question": "How do I file a warranty claim and how long does it take?"
+  },
+  {
+    "id": "Q12",
+    "category": "products",
+    "question": "What warranty guarantee comes with Home Essentials products?"
+  },
+  {
+    "id": "Q13",
+    "category": "out_of_domain",
+    "question": "What is AWS?"
+  },
+  {
+    "id": "Q14",
+    "category": "out_of_domain",
+    "question": "Who is the president of the United States?"
+  }
+]
