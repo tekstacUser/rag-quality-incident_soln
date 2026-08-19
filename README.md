@@ -1,7 +1,7 @@
 # TCA 2 — RAG Quality & Incident Response
 ## Local Hugging Face Models + ChromaDB RAG — Web UI Based Hands-On Lab
 
-A beginner-friendly, pre-provisioned laboratory where you evaluate,
+A beginner-friendly, pre-provisioneds laboratory where you evaluate,
 diagnose, fix, and re-validate a RAG-based customer support assistant
 — using a small browser UI to run and check your work, while the
 actual investigation and fix happen in your code editor.
@@ -263,7 +263,7 @@ cd rag-quality-incident
 
 Linux/macOS:
 ```
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 ```
 
