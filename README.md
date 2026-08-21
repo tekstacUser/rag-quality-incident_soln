@@ -159,7 +159,7 @@ rag-quality-incident/
 ├── config/
 │   └── rag_config.yaml        # Every tunable value: llm, embedding, chunking, retrieval, vector_store, prompt, mlflow
 │
-├── models/                    # Local model files, provisioned once
+├── models_app/                    # Local model files, provisioned once
 │   ├── Qwen2.5-0.5B-Instruct/  # Qwen/Qwen2.5-0.5B-Instruct (local LLM)
 │   └── bge-small-en-v1.5/      # BAAI/bge-small-en-v1.5 (local embedding model)
 │
