@@ -55,7 +55,7 @@ def model_root():
     """
     Root directory that local model folders live under.
 
-    Defaults to <project_root>/models. Can be overridden with the
+    Defaults to <project_root>/models_app. Can be overridden with the
     MODEL_ROOT environment variable (e.g. to point at a shared model
     cache on a lab VM). This is a path override only -- never a secret.
     """
@@ -63,13 +63,13 @@ def model_root():
     override = os.environ.get("MODEL_ROOT")
     if override:
         return Path(override)
-    return PROJECT_ROOT / "models"
+    return PROJECT_ROOT / "models_app"
 
 
 def resolve_model_path(local_path):
     """
     Resolve a model's `local_path` (as written in config/rag_config.yaml,
-    e.g. "models/Qwen2.5-0.5B-Instruct") to an absolute path on disk, honoring
+    e.g. "models_app/Qwen2.5-0.5B-Instruct") to an absolute path on disk, honoring
     MODEL_ROOT if it's set.
     """
     local_path = Path(local_path)

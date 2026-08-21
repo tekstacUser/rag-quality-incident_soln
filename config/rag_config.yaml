@@ -12,14 +12,14 @@
 llm:
   provider: local_huggingface
   model: Qwen/Qwen2.5-0.5B-Instruct
-  local_path: models/Qwen2.5-0.5B-Instruct
+  local_path: models_app/Qwen2.5-0.5B-Instruct
   max_new_tokens: 80
   temperature: 0.0
 
 embedding:
   provider: local_sentence_transformers
   model: BAAI/bge-small-en-v1.5
-  local_path: models/bge-small-en-v1.5
+  local_path: models_app/bge-small-en-v1.5
 
 chunking:
   chunk_size: 400          # characters per chunk
